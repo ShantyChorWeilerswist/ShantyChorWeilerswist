@@ -380,6 +380,186 @@
       line-height: 1.7;
     }
 
+    /* ── Aktuelles (peek carousel) ───────────────────────────── */
+    [hidden] { display: none !important; }
+
+    .aktuelles-text {
+      max-width: 760px;
+      margin: 1.4rem auto 0;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .aktuelles-text p + p { margin-top: .8rem; }
+
+    .carousel {
+      --slide-w: min(70%, 820px);
+      --gap: 1.4rem;
+      --ease: cubic-bezier(.22,.61,.36,1);
+      margin-top: 2rem;
+    }
+
+    .carousel-stage { position: relative; }
+
+    .carousel-viewport {
+      overflow: hidden;
+      padding: 1.2rem 0 2.4rem;        /* room for shadows */
+      touch-action: pan-y;             /* horizontal swipes go to the carousel */
+      cursor: grab;
+      outline: none;
+      border-radius: var(--radius);
+    }
+
+    .carousel-viewport:focus-visible { box-shadow: 0 0 0 3px var(--gold); }
+    .carousel-viewport.dragging { cursor: grabbing; }
+
+    .carousel-track {
+      display: flex;
+      gap: var(--gap);
+      position: relative;
+      transition: transform .6s var(--ease);
+      will-change: transform;
+    }
+
+    .carousel-loading {
+      width: 100%;
+      text-align: center;
+      color: var(--muted);
+      padding: 4rem 0;
+    }
+
+    .slide {
+      flex: 0 0 var(--slide-w);
+      aspect-ratio: 16 / 9;
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: var(--navy);
+      box-shadow: 0 4px 16px rgba(0,0,0,.18);
+      transform: scale(.86);
+      opacity: .45;
+      transition: transform .6s var(--ease), opacity .6s var(--ease), box-shadow .6s var(--ease);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Blurred copy of the photo fills the frame, so portrait photos aren't cropped */
+    .slide::before {
+      content: '';
+      position: absolute;
+      inset: -24px;
+      background: var(--img, none) center / cover no-repeat;
+      filter: blur(20px) brightness(.55);
+    }
+
+    .slide img {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .slide.is-active {
+      transform: scale(1);
+      opacity: 1;
+      cursor: inherit;
+      box-shadow: 0 10px 30px rgba(0,33,71,.28);
+    }
+
+    .slide-caption {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 3rem 1.4rem 1.1rem;
+      background: linear-gradient(to bottom, transparent, rgba(0,22,48,.85));
+      color: #fff;
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      opacity: 0;
+      transition: opacity .5s var(--ease) .1s;
+    }
+
+    .slide-caption span {
+      padding-bottom: .15rem;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .slide.is-active .slide-caption { opacity: 1; }
+
+    /* used for the invisible jump when looping around */
+    .carousel-track.no-anim,
+    .carousel-track.no-anim .slide,
+    .carousel-track.no-anim .slide-caption { transition: none !important; }
+
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      z-index: 2;
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,.25);
+      transform: translateY(-50%);
+      transition: background var(--trans), color var(--trans), transform var(--trans);
+    }
+
+    .carousel-btn:hover { background: var(--navy-lt); color: var(--gold); }
+    .carousel-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .carousel-btn svg { width: 22px; height: 22px; }
+
+    /* arrows sit on the edges of the centred slide */
+    .carousel-prev { left:  calc((100% - var(--slide-w)) / 2 - 23px); }
+    .carousel-next { right: calc((100% - var(--slide-w)) / 2 - 23px); }
+
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-top: -.8rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .carousel-dot {
+      width: 10px;
+      height: 10px;
+      padding: 0;
+      border: none;
+      border-radius: 5px;
+      background: rgba(0,33,71,.22);
+      cursor: pointer;
+      transition: width var(--trans), background var(--trans);
+    }
+
+    .carousel-dot:hover { background: rgba(0,33,71,.45); }
+    .carousel-dot[aria-current="true"] { width: 28px; background: var(--gold); }
+
+    .carousel.single .carousel-btn,
+    .carousel.single .carousel-dots { display: none; }
+    .carousel.single .carousel-viewport { cursor: default; }
+
+    @media (max-width: 700px) {
+      .carousel { --slide-w: 84%; --gap: .7rem; }
+      .carousel-btn { display: none; }      /* swipe on phones */
+      .slide { transform: scale(.9); }
+      .slide.is-active { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .carousel-track, .slide { transition-duration: .01s; }
+    }
+
     /* ── Footer ──────────────────────────────────────────────── */
     footer {
       background: var(--navy);
@@ -441,6 +621,7 @@
       <span></span><span></span><span></span>
     </button>
     <div class="nav-links">
+      <a href="#aktuelles">Aktuelles</a>
       <a href="#geschichte">Geschichte</a>
       <a href="#termine">Termine</a>
       <a href="#auftritte">Auftritte</a>
@@ -451,6 +632,28 @@
 
 <!-- ── Main ─────────────────────────────────────────────────── -->
 <main>
+
+  <!-- Aktuelles -->
+  <section id="aktuelles">
+    <h2>Aktuelles</h2>
+    <div class="aktuelles-text" hidden></div>
+    <div class="carousel" role="region" aria-roledescription="Karussell" aria-label="Aktuelles">
+      <div class="carousel-stage">
+        <div class="carousel-viewport" tabindex="0">
+          <div class="carousel-track">
+            <p class="carousel-loading">Wird geladen…</p>
+          </div>
+        </div>
+        <button class="carousel-btn carousel-prev" type="button" aria-label="Vorheriges Bild">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="carousel-btn carousel-next" type="button" aria-label="Nächstes Bild">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="carousel-dots"></div>
+    </div>
+  </section>
 
   <!-- Geschichte -->
   <section id="geschichte">
@@ -616,6 +819,11 @@ const API_KEY   = "AIzaSyDEcx7ykFSsLv2t-qegaNu4Uy540LpgDbQ";
 const HERO_ID   = "1dOky7LzC6RWT_st_5G1zjsIzZl__cVG8";
 const BANNER_ID = "1Ud6MIstaReNBy7oB23oMh210lnemXuln";
 
+/* Google-Drive-Ordner "Aktuelles" (muss für "Jeder mit dem Link" freigegeben sein).
+   Die ID steht in der Ordner-URL: drive.google.com/drive/folders/<ORDNER_ID> */
+const AKTUELLES_FOLDER_ID = "1ubG3BtFdfjJl30kXmFHT5Hmow6h2bhgK";
+const CAROUSEL_INTERVAL   = 6000;   // Millisekunden pro Bild beim automatischen Weiterblättern
+
 /* ── Helpers ─────────────────────────────────────────────────── */
 const stripExt = name => name.replace(/\.[^/.]+$/, "");
 
@@ -623,6 +831,211 @@ async function getFileName(id) {
   const res  = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=name&key=${API_KEY}`);
   const data = await res.json();
   return stripExt(data.name || "");
+}
+
+const escapeHtml = s => s.replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function getFolderImages(folderId) {
+  const params = new URLSearchParams({
+    q:        `'${folderId}' in parents and mimeType contains 'image/' and trashed = false`,
+    fields:   "files(id,name)",
+    orderBy:  "createdTime desc",          // newest image first
+    pageSize: "100",
+    key:      API_KEY
+  });
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?${params}`);
+  if (!res.ok) throw new Error(`Drive API ${res.status}`);
+  const data = await res.json();
+  return (data.files || []).map(f => ({ id: f.id, name: stripExt(f.name || "") }));
+}
+
+/* Optional text from a "beschreibung.txt" in the folder (same as in the gallery) */
+async function getFolderDescription(folderId) {
+  try {
+    const params = new URLSearchParams({
+      q:      `'${folderId}' in parents and name = 'beschreibung.txt' and trashed = false`,
+      fields: "files(id)",
+      key:    API_KEY
+    });
+    const data = await (await fetch(`https://www.googleapis.com/drive/v3/files?${params}`)).json();
+    if (!data.files?.length) return "";
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${data.files[0].id}?alt=media&key=${API_KEY}`);
+    return res.ok ? res.text() : "";
+  } catch { return ""; }
+}
+
+/* ── Aktuelles carousel ──────────────────────────────────────── */
+async function renderAktuelles() {
+  const section = document.getElementById("aktuelles");
+  const navLink = document.querySelector('.nav-links a[href="#aktuelles"]');
+  let images = [];
+  const descPromise = getFolderDescription(AKTUELLES_FOLDER_ID);
+  try {
+    images = await getFolderImages(AKTUELLES_FOLDER_ID);
+  } catch (err) {
+    console.warn("Aktuelles konnten nicht geladen werden:", err);
+  }
+  if (!images.length) {                     // nothing to show → hide section + nav link
+    section.hidden = true;
+    if (navLink) navLink.hidden = true;
+    return;
+  }
+  initCarousel(section.querySelector(".carousel"), images);
+
+  const desc = (await descPromise).replace(/\r/g, "").trim();
+  if (desc) {
+    const box = section.querySelector(".aktuelles-text");
+    box.innerHTML = desc.split(/\n\s*\n/)
+      .map(p => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+    box.hidden = false;
+  }
+}
+
+function initCarousel(root, images) {
+  const viewport = root.querySelector(".carousel-viewport");
+  const track    = root.querySelector(".carousel-track");
+  const dotsEl   = root.querySelector(".carousel-dots");
+  const n        = images.length;
+  const clones   = n > 1 ? 2 : 0;           // copies at both ends for seamless looping
+
+  const seq = [...images.slice(n - clones), ...images, ...images.slice(0, clones)];
+
+  track.innerHTML = seq.map((img, i) => {
+    const isClone = i < clones || i >= clones + n;
+    const name    = escapeHtml(img.name);
+    const caption = /\D/.test(img.name) ? name : "";   // like the gallery: "1234.jpg" gets no caption
+    return `
+      <div class="slide"${isClone ? ' aria-hidden="true"' : ""}
+           data-src="https://lh3.googleusercontent.com/d/${img.id}=w1600">
+        <img alt="${name}" draggable="false" decoding="async">
+        ${caption ? `<div class="slide-caption"><span>${caption}</span></div>` : ""}
+      </div>`;
+  }).join("");
+
+  dotsEl.innerHTML = n > 1
+    ? images.map((_, i) =>
+        `<button type="button" class="carousel-dot" aria-label="Bild ${i + 1} von ${n}"></button>`).join("")
+    : "";
+
+  const slides = [...track.children];
+  const dots   = [...dotsEl.children];
+  root.classList.toggle("single", n < 2);
+
+  let pos = clones, dx = 0, timer = null;
+  let dragging = false, moved = false, startX = 0;
+  let hover = false, focus = false;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* only load images near the visible ones */
+  function load(i) {
+    const s = slides[i];
+    if (!s || s.dataset.loaded) return;
+    s.dataset.loaded = "1";
+    s.querySelector("img").src = s.dataset.src;
+    s.style.setProperty("--img", `url("${s.dataset.src}")`);
+  }
+
+  const realIndex = () => ((pos - clones) % n + n) % n;
+  const offsetFor = p =>
+    viewport.clientWidth / 2 - (slides[p].offsetLeft + slides[p].offsetWidth / 2);
+
+  function render(animate = true) {
+    track.classList.toggle("no-anim", !animate);
+    track.style.transform = `translate3d(${offsetFor(pos) + dx}px,0,0)`;
+    slides.forEach((s, i) => s.classList.toggle("is-active", i === pos));
+    const r = realIndex();
+    dots.forEach((d, i) => d.setAttribute("aria-current", i === r ? "true" : "false"));
+    for (let i = pos - 2; i <= pos + 2; i++) load(i);
+    if (!animate) { void track.offsetWidth; track.classList.remove("no-anim"); }
+  }
+
+  /* when we land on a clone, jump invisibly to the real slide */
+  function normalize() {
+    if (pos < clones)            pos += n;
+    else if (pos >= clones + n)  pos -= n;
+    else return;
+    render(false);
+  }
+
+  function step(delta) { normalize(); pos += delta; render(); }
+  function goTo(i)     { normalize(); pos = clones + i; render(); }
+
+  track.addEventListener("transitionend", e => {
+    if (e.target === track && e.propertyName === "transform") normalize();
+  });
+
+  /* autoplay */
+  function stop()  { clearInterval(timer); timer = null; }
+  function start() {
+    stop();
+    if (n < 2 || reduceMotion || hover || focus || dragging || document.hidden) return;
+    timer = setInterval(() => step(1), CAROUSEL_INTERVAL);
+  }
+
+  root.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { hover = true;  stop();  } });
+  root.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { hover = false; start(); } });
+  root.addEventListener("focusin",  () => { focus = true; stop(); });
+  root.addEventListener("focusout", e => {
+    if (!root.contains(e.relatedTarget)) { focus = false; start(); }
+  });
+  document.addEventListener("visibilitychange", start);
+
+  /* buttons, dots, side slides, keyboard */
+  root.querySelector(".carousel-prev").addEventListener("click", () => step(-1));
+  root.querySelector(".carousel-next").addEventListener("click", () => step(1));
+  dots.forEach((d, i) => d.addEventListener("click", () => goTo(i)));
+  slides.forEach((s, i) => s.addEventListener("click", () => { if (i !== pos) step(i - pos); }));
+  viewport.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft")  { e.preventDefault(); step(-1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); step(1);  }
+  });
+
+  /* swipe / drag (touch and mouse) */
+  viewport.addEventListener("pointerdown", e => {
+    if (n < 2 || (e.pointerType === "mouse" && e.button !== 0)) return;
+    normalize();
+    dragging = true; moved = false; dx = 0; startX = e.clientX;
+    stop();
+  });
+
+  viewport.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) > 6) {
+      moved = true;
+      viewport.setPointerCapture(e.pointerId);
+      viewport.classList.add("dragging");
+    }
+    if (moved) render(false);
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    viewport.classList.remove("dragging");
+    if (moved) {
+      const threshold = slides[pos].offsetWidth * 0.15;
+      if (dx < -threshold) pos++;
+      else if (dx > threshold) pos--;
+      dx = 0;
+      render();
+    }
+    dx = 0;
+    start();
+  }
+  viewport.addEventListener("pointerup", endDrag);
+  viewport.addEventListener("pointercancel", endDrag);
+
+  /* a drag shouldn't count as a click on a side slide */
+  viewport.addEventListener("click", e => {
+    if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
+  }, true);
+
+  window.addEventListener("resize", () => render(false));
+
+  render(false);
+  start();
 }
 
 /* ── Hero image ──────────────────────────────────────────────── */
@@ -687,6 +1100,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (new Date() <= new Date("2026-07-18T23:59:59")) {
     renderBanner();
   }
+  renderAktuelles();
   renderHero();
   scaleCalendar();
 });
