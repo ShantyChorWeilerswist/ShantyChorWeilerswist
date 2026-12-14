@@ -235,32 +235,6 @@
       margin: .6rem auto 0;
     }
 
-    /* ── Banner ──────────────────────────────────────────────── */
-    #bannerContainer {
-      margin-bottom: 2rem;
-    }
-
-    /* no banner → no empty gap */
-    #bannerContainer:empty { display: none; }
-
-    #bannerContainer a {
-      display: block;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    #bannerContainer img {
-      width: 100%;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      transition: transform var(--trans), box-shadow var(--trans);
-    }
-
-    #bannerContainer img:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 20px rgba(0,0,0,.18);
-    }
-
     /* ── Hero image ──────────────────────────────────────────── */
     #heroContainer {
       margin: 2rem auto 0;
@@ -303,6 +277,8 @@
       color: var(--text);
       margin-bottom: 1rem;
     }
+
+    .geschichte-text p:last-child { margin-bottom: 0; }
 
     .geschichte-text em { font-style: italic; color: var(--navy-lt); }
 
@@ -406,11 +382,22 @@
 
     .carousel-viewport {
       overflow: hidden;
-      padding: 1.2rem 0 2.4rem;        /* room for shadows */
+      padding: 1.2rem 0 2.4rem;        /* room for shadows (fallback for old browsers) */
       touch-action: pan-y;             /* horizontal swipes go to the carousel */
       cursor: grab;
       outline: none;
       border-radius: var(--radius);
+    }
+
+    /* modern browsers: clip only sideways, so shadows can spill out above/below
+       without reserving extra empty space */
+    @supports (overflow: clip) {
+      .carousel-viewport {
+        overflow-x: clip;
+        overflow-y: visible;
+        padding: 0;
+      }
+      .carousel-dots { margin-top: 1.4rem !important; }
     }
 
     .carousel-viewport:focus-visible { box-shadow: 0 0 0 3px var(--gold); }
@@ -660,8 +647,6 @@
 
   <!-- Geschichte -->
   <section id="geschichte">
-    <div id="bannerContainer"></div>
-
     <h2>Unsere Geschichte</h2>
 
     <div id="heroContainer"></div>
@@ -820,7 +805,6 @@
 /* ── Config ──────────────────────────────────────────────────── */
 const API_KEY   = "AIzaSyDEcx7ykFSsLv2t-qegaNu4Uy540LpgDbQ";
 const HERO_ID   = "1dOky7LzC6RWT_st_5G1zjsIzZl__cVG8";
-const BANNER_ID = "1Ud6MIstaReNBy7oB23oMh210lnemXuln";
 
 /* Google-Drive-Ordner "Aktuelles" (muss für "Jeder mit dem Link" freigegeben sein).
    Die ID steht in der Ordner-URL: drive.google.com/drive/folders/<ORDNER_ID> */
@@ -1049,14 +1033,6 @@ async function renderHero() {
     <div class="caption">${name}</div>`;
 }
 
-/* ── Banner (only before the anniversary date) ───────────────── */
-function renderBanner() {
-  document.getElementById("bannerContainer").innerHTML = `
-    <a href="#termine">
-      <img src="https://lh3.googleusercontent.com/d/${BANNER_ID}=w1200" alt="Veranstaltungsbanner">
-    </a>`;
-}
-
 /* ── Nav hamburger ───────────────────────────────────────────── */
 function toggleMenu() {
   document.querySelector(".nav-links").classList.toggle("open");
@@ -1100,9 +1076,6 @@ scrollBtn.addEventListener("click", () => {
 
 /* ── Boot ────────────────────────────────────────────────────── */
 document.addEventListener("DOMContentLoaded", () => {
-  if (new Date() <= new Date("2026-07-18T23:59:59")) {
-    renderBanner();
-  }
   renderAktuelles();
   renderHero();
   scaleCalendar();
